@@ -1,5 +1,8 @@
 # 加载实验室 · 6 组 SVG 加载动画
 
+![首屏截图](evidence/shot_1440.png)
+
+
 给「数仓同步平台」控制台做的一套加载动画。6 个加载器共用一条 2400 ms 的时间轴，同一个 `t` 永远画出同一帧——所以能定格、能复制、能导 Sprite，也能拿 Python 独立复算。
 
 ## 怎么跑
@@ -31,7 +34,7 @@
 
 | 项 | 结果 |
 |---|---|
-| `python tools/verify.py` | 61/61 |
+| `python tools/verify.py` | 68/68 |
 | Python 复算 `paramsAt(id, 877)` | 6 个加载器逐项相等 |
 | 聚合哈希（40 采样 × 6） | JS 与 Python 同为 `06cc9595` |
 | 参考截图相似度 | 1.0000 |
@@ -45,10 +48,16 @@
 - 不用 CSS `@keyframes`：每帧都从 `t` 重新算一份 SVG 字符串。
 - 参考图拍的是 `orbit-dots`、t = 600 ms 那帧。
 
+## 已知边界
+
+- 只验证了 Chromium 内核浏览器；Safari / Firefox 未做逐像素对照。
+- 聚合哈希依赖浮点取整到 ×1000，换语言重实现需保证同样的取整顺序。
+- 参考图拍的是 `orbit-dots`、t=600 ms 那一帧。
+
 ## 授权
 
 MIT。原创内容，无第三方素材。详见 `PROVENANCE.md`。
 
 ---
 
-**English.** Loader Lab is six SVG loaders on one 2400 ms timeline: `paramsAt(id, t)` returns the same quantised numbers for the same `t`, so every frame is reproducible, seekable, copyable as SVG and exportable as a six-symbol sprite. Includes dark/light themes, a reduced-motion switch, keyboard controls and a FNV-1a aggregate hash over 240 samples that matches between JS and Python. Open `solution/index.html` to try it, or run `python tools/verify.py` for the 61 checks. MIT.
+**English.** Loader Lab is six SVG loaders on one 2400 ms timeline: `paramsAt(id, t)` returns the same quantised numbers for the same `t`, so every frame is reproducible, seekable, copyable as SVG and exportable as a six-symbol sprite. Includes dark/light themes, a reduced-motion switch, keyboard controls and a FNV-1a aggregate hash over 240 samples that matches between JS and Python. Open `solution/index.html` to try it, or run `python tools/verify.py` for the 68 checks. MIT.
