@@ -1,86 +1,54 @@
-# 加载实验室 · SVG 加载动画系统 — Visual Coding 题包（SVG 与动画 · 加载动画 · 专家）
+# 加载实验室 · 6 组 SVG 加载动画
 
-中文 | English below
+给「数仓同步平台」控制台做的一套加载动画。6 个加载器共用一条 2400 ms 的时间轴，同一个 `t` 永远画出同一帧——所以能定格、能复制、能导 Sprite，也能拿 Python 独立复算。
 
-一道完整的 Visual Coding 创意编程评测题：给定动画规格书（`inputs/design/spec.md`）、参考图（`inputs/design/reference.png`）与三轮演进的自然语言需求（`task/brief.md`，R1–R10），用原生 HTML/CSS/JS + SVG 实现 6 种共享同一时间轴的加载动画，可定格、可复制、可导出 Sprite、可被独立复算。
+## 怎么跑
 
-四部分齐全：**原始需求**（`task/brief.md`）· **输入素材**（`inputs/`）· **参考成品**（`solution/`）· **验收 rubric**（`rubric.md`）。编号 #02633，场景「SVG 与动画 · 加载动画 · 专家」。
+双击 `solution/index.html`，或者 `cd solution && python -m http.server 8000`。
 
-## 验收标准 → 文件映射
+零依赖，不引外部字体和图片。常用入口：`?loader=comet&t=600` 定格到 600 ms；`?reduce=1` 看减少动态的定格效果。
 
-| 验收标准 | 对应文件 | 说明 |
+## 仓库里有什么
+
+- `task/brief.md` — 需求书（三轮：加载器和时间轴 → 控制与导出 → 哈希和交付）
+- `inputs/design/spec.md` — 周期、6 个加载器的公式与量化顺序、哈希口径；`reference.png` 是 1440×900 参考截图
+- `solution/` — `index.html` / `styles.css` / `app.js`；SVG 全部由 JS 字符串按 `paramsAt(id, t)` 现算
+- `rubric.md` — 评分表（V1–V5 / F1–F6 / Q1–Q6）
+- `tools/verify.py` — 独立复算 + 无头浏览器断言
+
+## 六个加载器
+
+| id | 名字 | 一句话 |
 |---|---|---|
-| 1. 四部分齐全，放一个仓库 | `task/brief.md` · `inputs/` · `solution/` · `rubric.md` | 本 README 顶部即入口 |
-| 2. 参考成品干净环境可启动运行、与需求逐条对应 | `solution/index.html` + `styles.css` + `app.js` + `solution/README.md` 的 R1–R10 对照表 | 零依赖静态页：`python -m http.server 8080 --directory solution` 或直接双击 `index.html` |
-| 3. rubric 对视觉 / 功能 / 定量各有可判定条件 | `rubric.md` | 视觉 V1–V5、功能 F1–F6、定量 Q1–Q6，全部「是 / 否」+ 反向检查 |
-| 4. 素材来源与授权（覆盖训练并允许改写） | `PROVENANCE.md` · `LICENSE` | 全部自建 / 自生成；MIT |
-| 5. 属指定场景与题型、不与其他单重复 | `task/brief.md` 第 1 行 · 本 README | 「加载动画」6 种加载器 + 统一时间轴 + FNV-1a 聚合哈希；编号 #02633 |
+| orbit-dots | 轨道三点 | 三颗点绕核心公转，相位差 120° |
+| dash-ring | 半环扫描 | 半周长虚线环转两周并同步偏移 |
+| pulse-rings | 脉冲涟漪 | 三圈由内向外扩散、线性淡出 |
+| bars | 五柱律动 | 五根圆角柱按 2 倍频起伏 |
+| comet | 彗星尾迹 | 头绕圈，尾 6 个圆依次滞后并缩小 |
+| grid-wave | 九宫波动 | 3×3 方块按行列相位波动 |
 
-## 目录结构
+## 实测
 
-```
-loader-lab-svg/
-├─ README.md                    本文件（中英双语）
-├─ task/brief.md                原始需求 R1–R10，三轮演进（v1 加载器与时间轴 / v2 控制与导出 / v3 哈希与交付）
-├─ inputs/
-│  └─ design/
-│     ├─ spec.md                时间轴、六种加载器公式、量化与哈希口径、交互约定、API
-│     └─ reference.png          1440×900 参考成品截图（?loader=orbit-dots&t=600）
-├─ solution/                    零依赖参考成品
-│  ├─ index.html                舞台 / 页签 / 控制面板 / 页脚
-│  ├─ styles.css                暗色 + 亮色两套 CSS 变量，响应式（980px / 520px 断点）
-│  ├─ app.js                    paramsAt / bodyOf / svgOf / spriteSVG / digest / fnv1a / 控件
-│  └─ README.md                 R1–R10 需求 → 实现对照
-├─ tools/
-│  ├─ capture_reference.py      从 solution 重拍参考图（CDP，1440×900）
-│  └─ verify.py                 验收脚本（Python 独立复算 + CDP 交互 + 截图）
-├─ evidence/                    截图 shot_390 / 768 / 1440
-├─ rubric.md                    评分器（V / F / Q 三表 + 反向检查）
-├─ PROVENANCE.md · LICENSE      来源、授权、MIT
-└─ verification-evidence.json   自动验收实测输出
-```
-
-## 关键指标
-
-- 6 种加载器：`orbit-dots` / `dash-ring` / `pulse-rings` / `bars` / `comet` / `grid-wave`，共享 `PERIOD = 2400 ms`、`u = (t mod 2400)/2400`
-- 纯函数时间轴：`paramsAt(id, t)` 量化到 ×1000 整数，JS 与 Python 双实现独立复算
-- 聚合哈希：40 个采样点 × 6 加载器 = 240 条记录，FNV-1a 32 位，JS 与 Python 结果一致
-- 交互：播放/暂停、重置、0.25×–2×、时间轴滑杆（0–2400 / step 10）、空格与 ←/→、暗亮主题、减少动态
-- 导出：复制当前 SVG、导出 6-symbol Sprite；`?loader=` `?t=` `?reduce=1` `?diag=1`
-- 一键复验：`python tools/verify.py`（末行 `ALL CHECKS PASSED (n/n)`）
-
-## 关键实测数字 / Key Measured Results
-
-| 项 / Metric | 实测 / Measured |
+| 项 | 结果 |
 |---|---|
-| 一键复验 / Verification | `ALL CHECKS PASSED (61/61)` |
-| 参考图相似度 / Reference similarity | `1.0000`（阈值 ≥ 0.99） |
-| 确定性截图 / Deterministic SHA-256 | `6e2381f31bc3617b…`（两次加载完全一致） |
-| 聚合哈希 / Aggregate hash | `06cc9595`（JS == Python） |
-| 三档视口 / Viewports | 390 / 768 / 1440 px 均无横向溢出 |
+| `python tools/verify.py` | 61/61 |
+| Python 复算 `paramsAt(id, 877)` | 6 个加载器逐项相等 |
+| 聚合哈希（40 采样 × 6） | JS 与 Python 同为 `06cc9595` |
+| 参考截图相似度 | 1.0000 |
+| 截图确定性 | 两次独立加载 SHA 一致（`fd1dff6c…`） |
+| 视口 | 390 / 768 / 1440 无横向滚动 |
 
-## 复现
+## 说明
 
-```bash
-python tools/capture_reference.py  # 重新捕获参考图
-python tools/verify.py             # 完整验收（需 Python 3 + Pillow + websocket-client + Chromium）
-```
+- 周期 2400 ms，`u = (t mod 2400) / 2400`；参数先 ×1000 取整再画，这样 JS 和 Python 的数才能逐位对上。
+- 哈希是 FNV-1a 32 位，按 UTF-16 码元逐个异或；JS 侧用 `Math.imul`，避免 32 位乘法丢精度。
+- 不用 CSS `@keyframes`：每帧都从 `t` 重新算一份 SVG 字符串。
+- 参考图拍的是 `orbit-dots`、t = 600 ms 那帧。
 
-## 来源与授权
+## 授权
 
-动画公式、代码、参考图全部由本仓库原创；无外部素材、无第三方库。MIT 许可，授权覆盖 AI 模型训练与评测并允许改写加工；详见 `PROVENANCE.md` 与 `LICENSE`。
+MIT。原创内容，无第三方素材。详见 `PROVENANCE.md`。
 
 ---
 
-## English
-
-A complete Visual Coding "SVG & Animation · Loading Animation" task package:
-
-1. **Original brief**: `task/brief.md` (R1–R10, three rounds of evolution)
-2. **Inputs**: `inputs/design/spec.md` (timeline, six loader formulas, quantisation and hash conventions, interaction contract) and `inputs/design/reference.png` (1440×900)
-3. **Reference implementation**: `solution/` (zero-dependency vanilla HTML/CSS/JS; open `index.html` directly) with `solution/README.md` mapping requirements to code
-4. **Rubric**: `rubric.md` (V1–V5 / F1–F6 / Q1–Q6 + negative checks)
-
-Highlights: six loaders driven by one pure timeline (`paramsAt(id, t)`, 2400 ms period, ×1000 quantised integers); FNV-1a aggregate hash over 240 samples reproduced independently in Python; playback, scrubbing, speed presets, keyboard control, dark/light themes and reduced-motion handling; copy-SVG and 6-symbol sprite export; reproducible URLs (`?loader=`, `?t=`, `?reduce=1`, `?diag=1`) and a `window.__app` self-check API.
-
-All formulas, code and reference imagery are original. MIT licence covering AI training and evaluation with permission to modify; see `PROVENANCE.md` and `LICENSE`.
+**English.** Loader Lab is six SVG loaders on one 2400 ms timeline: `paramsAt(id, t)` returns the same quantised numbers for the same `t`, so every frame is reproducible, seekable, copyable as SVG and exportable as a six-symbol sprite. Includes dark/light themes, a reduced-motion switch, keyboard controls and a FNV-1a aggregate hash over 240 samples that matches between JS and Python. Open `solution/index.html` to try it, or run `python tools/verify.py` for the 61 checks. MIT.
