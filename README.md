@@ -34,7 +34,7 @@
 
 | 项 | 结果 |
 |---|---|
-| `python tools/verify.py` | 68/68 |
+| `python tools/verify.py` | 72/72 |
 | Python 复算 `paramsAt(id, 877)` | 6 个加载器逐项相等 |
 | 聚合哈希（40 采样 × 6） | JS 与 Python 同为 `06cc9595` |
 | 参考截图相似度 | 1.0000 |
@@ -60,4 +60,4 @@ MIT。原创内容，无第三方素材。详见 `PROVENANCE.md`。
 
 ---
 
-**English.** Loader Lab is six SVG loaders on one 2400 ms timeline: `paramsAt(id, t)` returns the same quantised numbers for the same `t`, so every frame is reproducible, seekable, copyable as SVG and exportable as a six-symbol sprite. Includes dark/light themes, a reduced-motion switch, keyboard controls and a FNV-1a aggregate hash over 240 samples that matches between JS and Python. Open `solution/index.html` to try it, or run `python tools/verify.py` for the 68 checks. MIT.
+**English.** Loader Lab is six SVG loaders on one 2400 ms timeline: `paramsAt(id, t)` returns the same quantised numbers for the same `t`, so every frame is reproducible, seekable, copyable as SVG and exportable as a six-symbol sprite. Includes dark/light themes, a reduced-motion switch, keyboard controls and a FNV-1a aggregate hash over 240 samples that matches between JS and Python. Open `solution/index.html` to try it, or run `python tools/verify.py` for the 72 checks. MIT.

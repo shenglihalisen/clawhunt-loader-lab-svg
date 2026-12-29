@@ -465,6 +465,15 @@ def main():
         check("edge: unknown ?loader falls back to orbit-dots", b.ev("window.__app.state().loader") == "orbit-dots")
         check("edge: ?t beyond period wraps modulo 2400", abs(b.ev("window.__app.state().t") - 1599) < 1e-6, b.ev("window.__app.state().t"))
 
+
+        # ---- round-3 additions: markup hygiene, tab order, numeric stability ----
+        html_txt = open(os.path.join(ROOT, "solution", "index.html"), encoding="utf-8").read()
+        check("markup: <html lang> and viewport meta present", ("lang=\"zh-CN\"" in html_txt) and ("name=\"viewport\"" in html_txt))
+        check("markup: no inline onclick handlers", "onclick=" not in html_txt)
+        check("a11y: every control stays in the tab order", b.ev("Array.prototype.every.call(document.querySelectorAll('button, a[href], input, select'), function (el) { return el.tabIndex >= 0; })"))
+
+        check("stability: paramsAt finite across 6 loaders × 12 samples", b.ev("(function(){var ls=window.__app.loaders();for(var i=0;i<ls.length;i++){for(var t=0;t<2400;t+=200){var v=window.__app.paramsAt(ls[i],t);for(var j=0;j<v.length;j++){if(!isFinite(v[j]))return false;}}}return true;})()"))
+
     finally:
         b.close()
         srv.shutdown()
