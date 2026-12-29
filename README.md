@@ -2,6 +2,8 @@
 
 ![首屏截图](evidence/shot_1440.png)
 
+![768px](evidence/shot_768.png) · ![390px](evidence/shot_390.png)
+
 
 给「数仓同步平台」控制台做的一套加载动画。6 个加载器共用一条 2400 ms 的时间轴，同一个 `t` 永远画出同一帧——所以能定格、能复制、能导 Sprite，也能拿 Python 独立复算。
 
@@ -47,6 +49,8 @@
 - 哈希是 FNV-1a 32 位，按 UTF-16 码元逐个异或；JS 侧用 `Math.imul`，避免 32 位乘法丢精度。
 - 不用 CSS `@keyframes`：每帧都从 `t` 重新算一份 SVG 字符串。
 - 参考图拍的是 `orbit-dots`、t = 600 ms 那帧。
+
+> 逐条验收自查：[ACCEPTANCE.md](ACCEPTANCE.md)
 
 ## 已知边界
 
